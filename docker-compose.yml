@@ -1,0 +1,27 @@
+version: '3.8'
+
+services:
+  pubsub:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - X_API_KEY=test-api-key-123
+      - MAX_PAYLOAD_BYTES=65536
+      - RING_BUFFER_N=100
+      - SUBSCRIBER_QUEUE_MAXSIZE=100
+      - ENQUEUE_BLOCK_TIMEOUT_SEC=2.0
+      - WS_PING_INTERVAL_SEC=30
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/v1/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+    networks:
+      - pubsub-network
+
+networks:
+  pubsub-network:
+    driver: bridge
