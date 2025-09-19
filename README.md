@@ -292,49 +292,6 @@ services:
 - **Info notification**: Send `server_shutdown` message to all connected clients
 - **Signal handling**: Responds to SIGINT and SIGTERM
 
-## Limitations
-
-- **Single process**: Not horizontally scalable
-- **Memory limited**: All data stored in RAM
-- **No persistence**: Messages lost on restart
-- **No clustering**: Single point of failure
-
-## Example Client
-
-Here's a simple Python client example:
-
-```python
-import asyncio
-import websockets
-import json
-import uuid
-
-async def pubsub_client():
-    uri = "ws://localhost:8000/ws"
-    headers = {"X-API-Key": "your-secret-api-key"}
-    
-    async with websockets.connect(uri, extra_headers=headers) as websocket:
-        # Subscribe to topic with replay
-        subscribe_msg = {
-            "type": "subscribe",
-            "topic": "orders",
-            "client_id": "client-1",
-            "last_n": 5,
-            "request_id": str(uuid.uuid4())
-        }
-        await websocket.send(json.dumps(subscribe_msg))
-        
-        # Listen for messages
-        async for message in websocket:
-            data = json.loads(message)
-            print(f"Received: {data}")
-            
-            if data["type"] == "event":
-                print(f"New order: {data['message']['payload']}")
-
-if __name__ == "__main__":
-    asyncio.run(pubsub_client())
-```
 
 ## Testing
 
